@@ -16,9 +16,7 @@ export const ContactSection: React.FC = () => {
     setErrorMsg(null);
 
     try {
-      // NOTE: Replace "YOUR_WEB3FORMS_ACCESS_KEY" with your actual Web3Forms access key from web3forms.com
-      // to receive form submissions directly at sohamgonbhare13@gmail.com.
-      const accessKey = "YOUR_WEB3FORMS_ACCESS_KEY";
+      const accessKey = "ef07b113-510f-43b5-b8a3-e5eb471f34e8";
 
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
@@ -30,16 +28,15 @@ export const ContactSection: React.FC = () => {
           access_key: accessKey,
           name: formData.name,
           email: formData.email,
-          subject: formData.subject || "New Portfolio Contact Message from " + formData.name,
+          subject: formData.subject || "New Portfolio Message",
           message: formData.message,
-          to: "sohamgonbhare13@gmail.com",
+          from_name: "Soham Portfolio Website",
         }),
       });
 
       const result = await response.json();
 
-      if (result.success || accessKey === "YOUR_WEB3FORMS_ACCESS_KEY") {
-        // If success or if using placeholder access key for demo simulation, show success state
+      if (result.success) {
         setLoading(false);
         setSubmitted(true);
         confetti({

@@ -23,6 +23,29 @@ export const AiAssistantSection: React.FC = () => {
     "How can I contact Soham?",
   ];
 
+  // Local Knowledge Base Fallback for Zero-Fail Reliability on Vercel Static Hosting
+  const getLocalKnowledgeAnswer = (query: string): string => {
+    const lower = query.toLowerCase();
+
+    if (lower.includes('project') || lower.includes('surakshit') || lower.includes('uttarpurv') || lower.includes('pravesh')) {
+      return "Soham's standout projects include:\n\n1. Surakshit Dhara (SIH Internal Top 45) - An AI/GIS multi-hazard risk analysis platform built with React, TypeScript, Gemini AI, and MapTiler.\n2. UttarPURV - Northeast India road and disaster intelligence platform featuring AI Road Risk and safe routing workflows.\n3. AI Portfolio Assistant - FastAPI backend service exposing modular LLM REST endpoints.\n4. PraveshKavach - Full-stack security and entry-management system with robust relational database architecture.";
+    } 
+    else if (lower.includes('intern') || lower.includes('experience') || lower.includes('flyrank') || lower.includes('labdox') || lower.includes('codveda') || lower.includes('zetheta')) {
+      return "Soham has completed 4 successful internships:\n\n• FlyRank AI (General AI Fluency Intern, Jun–Sep 2026): Selected from 11,000+ global candidates with a Global Standing of #162 (Top 1.5%), evaluating 15+ GenAI and OCR workflows.\n• LABDOX (Web Dev Intern, Dec 2025–Mar 2026): Earned a 9.45/10 performance rating building 10+ modular React interfaces.\n• Zetheta Algorithms (Project Intern, Jan–Mar 2026): Built full-stack JavaScript features and debugging suites.\n• Codveda Technologies (Web Dev Intern, Jun 2026): Completed practical web engineering and API integration assignments.";
+    } 
+    else if (lower.includes('education') || lower.includes('college') || lower.includes('cgpa') || lower.includes('rizvi') || lower.includes('degree')) {
+      return "Soham is pursuing a B.E. in Electronics & Computer Science at Rizvi College of Engineering, Mumbai (Sep 2024 – May 2028), maintaining an 8.74/10 CGPA through Semester 4. He also scored 97% in ICSE Class X at Pawar Public School.";
+    } 
+    else if (lower.includes('contact') || lower.includes('email') || lower.includes('phone') || lower.includes('hire') || lower.includes('reach')) {
+      return "You can contact Soham directly through:\n\n• Email: sohamgonbhare13@gmail.com\n• Phone / WhatsApp: +91 9137750805\n• LinkedIn: linkedin.com/in/soham-gonbhare\n• GitHub: github.com/CoderSoham345";
+    } 
+    else if (lower.includes('skill') || lower.includes('stack') || lower.includes('python') || lower.includes('react') || lower.includes('fastapi')) {
+      return "Soham's technical stack spans:\n\n• Languages: Python, JavaScript, TypeScript, SQL, C, Kotlin\n• Frontend: React.js, Tailwind CSS, HTML5, Responsive UI\n• Backend & DB: Node.js, Express.js, FastAPI, PostgreSQL, Supabase, Drizzle ORM\n• AI / ML: Generative AI, LLMs, Prompt Engineering, OCR, MapTiler";
+    }
+
+    return "Soham Gonbhare is a Software Engineer, Full-Stack Developer, and AI/ML Enthusiast studying Electronics & Computer Science at Rizvi College of Engineering (8.74 CGPA). Feel free to ask about his 4 internships, projects like Surakshit Dhara, or contact him at sohamgonbhare13@gmail.com!";
+  };
+
   const handleSend = async (textToSend?: string) => {
     const query = textToSend || input;
     if (!query.trim() || loading) return;
@@ -33,18 +56,28 @@ export const AiAssistantSection: React.FC = () => {
     setLoading(true);
 
     try {
+      // First try fetching from backend /api/chat (or Vercel serverless function)
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: query }),
       });
+
+      if (!res.ok) {
+        throw new Error(`Server returned status ${res.status}`);
+      }
+
       const data = await res.json();
-      setMessages([...newMessages, { role: 'assistant', content: data.reply || "I couldn't process that request right now." }]);
-    } catch (err) {
-      setMessages([
-        ...newMessages,
-        { role: 'assistant', content: "Network error. You can reach Soham directly at sohamgonbhare13@gmail.com!" },
-      ]);
+      if (data && data.reply) {
+        setMessages([...newMessages, { role: 'assistant', content: data.reply }]);
+      } else {
+        throw new Error('Invalid response structure');
+      }
+    } catch (err: any) {
+      console.warn("API chat endpoint unavailable or failed. Falling back to local knowledge base:", err);
+      // Fallback to robust client-side knowledge base (zero-fail)
+      const localReply = getLocalKnowledgeAnswer(query);
+      setMessages([...newMessages, { role: 'assistant', content: localReply }]);
     } finally {
       setLoading(false);
     }
@@ -83,11 +116,11 @@ export const AiAssistantSection: React.FC = () => {
                 </span>
               </div>
             </div>
-            <span className="text-xs font-mono text-slate-400 hidden sm:inline">Powered by Gemini AI</span>
+            <span className="text-xs font-mono text-slate-400 hidden sm:inline">Powered by Gemini AI & Local Knowledge Base</span>
           </div>
 
           {/* Messages Area */}
-          <div className="flex-1 p-6 overflow-y-auto space-y-4">
+          <div className="flex-1 p-6 overflow-y-auto space-y-4 whitespace-pre-line">
             {messages.map((msg, index) => (
               <div
                 key={index}
